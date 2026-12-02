@@ -604,6 +604,7 @@ footer{padding:32px var(--gut) 44px;max-width:1360px;margin:0 auto;display:grid;
             <button type="button" role="radio" aria-checked="false" data-pose="climb" aria-label="Scene: Colt climbing a staircase of blue candles"><img src="../img/pose-climb-t.webp" alt="" width="160" height="160"></button>
             <button type="button" role="radio" aria-checked="false" data-pose="mirror" aria-label="Scene: Colt in a car side mirror at sunset"><img src="../img/pose-mirror-t.webp" alt="" width="160" height="160"></button>
             <button type="button" role="radio" aria-checked="false" data-pose="paper" aria-label="Scene: Colt holding up a sheet of paper, you choose what's on it"><img src="../img/pose-paper-t.webp" alt="" width="160" height="160"></button>
+            <button type="button" role="radio" aria-checked="false" data-pose="frame" aria-label="Scene: Colt in bed looking at a picture frame, you choose the picture"><img src="../img/pose-frame-t.webp" alt="" width="160" height="160"></button>
             <button type="button" role="radio" aria-checked="false" data-pose="quiz" aria-label="Scene: Colt on a game show, you write the question and answers"><img src="../img/pose-quiz-t.webp" alt="" width="160" height="160"></button>
           </div>
           <div class="seg" role="radiogroup" aria-label="Bubble" id="csBubbleSeg">
@@ -635,7 +636,7 @@ footer{padding:32px var(--gut) 44px;max-width:1360px;margin:0 auto;display:grid;
           </div>
         </div>
         <div class="tool-group" id="csPaper" hidden>
-          <span class="tg-label">On the paper</span>
+          <span class="tg-label" id="csPaperLabel">On the paper</span>
           <div class="row-l">
             <label class="btn" for="csPaperFile" id="csPaperBtn" tabindex="0">Add your image</label>
             <input type="file" id="csPaperFile" accept="image/*" hidden>
@@ -645,7 +646,7 @@ footer{padding:32px var(--gut) 44px;max-width:1360px;margin:0 auto;display:grid;
             <button type="button" role="radio" aria-checked="true" data-pfit="cover">Fill the box <small>crops the edges</small></button>
             <button type="button" role="radio" aria-checked="false" data-pfit="contain">Whole image <small>white around it</small></button>
           </div>
-          <p class="hint-line">Screenshots, charts and memes all work. Clear the text box above to show the paper without a speech bubble.</p>
+          <p class="hint-line">Screenshots, charts and memes all work. Clear the text box above to leave out the speech bubble.</p>
         </div>
         <div class="tool-group" id="csHand" hidden>
           <span class="tg-label">In his hand</span>
@@ -2869,6 +2870,9 @@ Object.assign(POSES, {
   paper: { src: "../img/scene-paper.webp", scene: true, paper: [.6967, .4397, .9567, .8167], bubble: "says", mouth: [.453, .528], head: [.45, .06],
            square: { fit: "contain", f: [.5, 1], area: [36, 36, 1044, 420], hug: "l", tag: "bl", tip: [.47, .03] },
            wide:   { fit: "cover", f: [.5, .5], area: [24, 24, 372, 420], hug: "l", tag: "bl", tip: [.405, .53] } },
+  frame: { src: "../img/scene-frame.webp", scene: true, paper: [.2726, .5426, .7659, .9657], paperLabel: "In the frame", bubble: "says", mouth: [.77, .165], head: [.78, .05],
+           square: { fit: "contain", f: [1, .5], fNo: [.5, .5], area: [24, 24, 320, 640], hug: "l", tag: "bl", tip: [.6, .16] },
+           wide:   { fit: "contain", f: [1, .5], fNo: [.5, .5], area: [30, 30, 700, 560], hug: "r", tag: "bl", tip: [.6, .16] } },
   quiz:  { src: "../img/scene-quiz.webp", scene: true, quiz: true, bubble: "says", mouth: [.5, .4], head: [.5, .1] },
   climb: { src: "../img/scene-climb.webp", scene: true, bubble: "says", mouth: [.47, .12], head: [.46, .04],
            square: { fit: "cover", f: [.5, .5], area: [600, 40, 1040, 360], hug: "l", tag: "br" },
@@ -3126,7 +3130,7 @@ function drawPaper(box, ox, oy, dw, dh){
   const iw = src.width*k, ih = src.height*k;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(src, x + (w - iw)/2, y + (h - ih)/2, iw, ih); g.restore();
 }
-function syncPaper(){ $("csPaper").hidden = !POSES[state.pose].paper; }
+function syncPaper(){ const p = POSES[state.pose]; $("csPaper").hidden = !p.paper; $("csPaperLabel").textContent = p.paperLabel || "On the paper"; }
 $("csPaperFile").addEventListener("change", e => {
   const f = e.target.files && e.target.files[0]; if(!f) return;
   const url = URL.createObjectURL(f), im = new Image();
@@ -3200,7 +3204,9 @@ function render(){
   if(pose.scene){
     // the scene image fills the card as-is (no cutout); in "contain" the leftover strip gets a dark, blurred copy
     const iw = img ? img.width : 1402, ih = img ? img.height : 1122;
-    const k = P.fit === "cover" ? Math.max(W/iw, H/ih) : Math.min(W/iw, H/ih), dw = iw*k, dh = ih*k, ox = (W - dw)*P.f[0], oy = (H - dh)*P.f[1];
+    // picture-frame style scenes sit in the middle when there's no speech bubble
+    const Pf = pose.paper && P.fNo && !state.text.trim() ? P.fNo : P.f;
+    const k = P.fit === "cover" ? Math.max(W/iw, H/ih) : Math.min(W/iw, H/ih), dw = iw*k, dh = ih*k, ox = (W - dw)*Pf[0], oy = (H - dh)*Pf[1];
     g.fillStyle = "#030508"; g.fillRect(0, 0, W, H);
     if(img){
       if(P.fit === "contain"){
