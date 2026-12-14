@@ -1893,5 +1893,37 @@
   ],
   "kind": "vid",
   "dur": 13.0
+ },
+ {
+  "id": "disappointed",
+  "title": "Disappointed",
+  "tags": [
+   "reaction"
+  ],
+  "kind": "gif"
+ },
+ {
+  "id": "mind-blown",
+  "title": "Mind Blown",
+  "tags": [
+   "reaction"
+  ],
+  "kind": "gif"
+ },
+ {
+  "id": "no-no-no-wait-wait-wait",
+  "title": "No No No Wait Wait Wait",
+  "tags": [
+   "reaction"
+  ],
+  "kind": "gif"
+ },
+ {
+  "id": "oof",
+  "title": "Oof",
+  "tags": [
+   "reaction"
+  ],
+  "kind": "gif"
  }
 ]
